@@ -9,7 +9,7 @@ module.exports = {
   testEnvironment: 'node',
   roots: ['<rootDir>/tests'],
   setupFiles: ['<rootDir>/tests/setupEnv.js'],
-  collectCoverageFrom: ['src/**/*.js', '!src/server.js', '!src/config/**', ...(mongoAvailable ? [] : mongoOnly)],
+  collectCoverageFrom: ['src/**/*.js', '!src/server.js', ...(mongoAvailable ? [] : mongoOnly)],
   coverageReporters: ['text', 'text-summary', 'lcov'],
   coverageThreshold: {
     global: { branches: 85, functions: 90, lines: 90, statements: 90 },

@@ -9,9 +9,10 @@ const { notFoundHandler, errorHandler } = require('./middleware/errorHandler');
  * Keeping construction separate from `listen()` lets tests run the app
  * in-process with supertest.
  */
-const createApp = (container, { corsOrigin = '*', logger = console } = {}) => {
+const createApp = (container, { corsOrigin = '*', logger = console, requestLogger } = {}) => {
   const app = express();
 
+  if (requestLogger) app.use(requestLogger);
   app.use(helmet());
   app.use(cors({ origin: corsOrigin }));
   app.use(express.json({ limit: '100kb' }));

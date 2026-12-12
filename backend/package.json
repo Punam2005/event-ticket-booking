@@ -8,8 +8,9 @@
     "start": "node src/server.js",
     "dev": "nodemon src/server.js",
     "test:coverage": "jest --coverage",
-    "lint": "eslint src tests",
-    "seed:admin": "node scripts/seedAdmin.js"
+    "lint": "eslint src tests scripts",
+    "seed:admin": "node scripts/seedAdmin.js",
+    "seed:demo": "node scripts/seedDemoEvents.js"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",
