@@ -14,7 +14,7 @@ import { formatDateTime, formatPrice } from '../lib/format';
 
 const byDate = (a, b) => new Date(a.dateTime) - new Date(b.dateTime);
 
-const iconButton = 'inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-semibold hover:bg-paper';
+const iconButton = 'inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1.5 text-sm font-semibold hover:bg-paper';
 
 /** Admin console: create, edit, delete events and add seats. */
 export default function AdminEventsPage() {
@@ -102,13 +102,13 @@ export default function AdminEventsPage() {
                       {event.venue}
                     </p>
                   </td>
-                  <td className="text-sm md:px-5 md:py-4">{formatDateTime(event.dateTime)}</td>
+                  <td className="text-sm whitespace-nowrap md:px-5 md:py-4">{formatDateTime(event.dateTime)}</td>
                   <td className="text-sm md:px-5 md:py-4 md:text-right">{formatPrice(event.price)}</td>
-                  <td className={`text-sm md:px-5 md:py-4 md:text-right ${event.seatsAvailable === 0 ? 'font-semibold text-alert' : ''}`}>
+                  <td className={`text-sm whitespace-nowrap md:px-5 md:py-4 md:text-right ${event.seatsAvailable === 0 ? 'font-semibold text-alert' : ''}`}>
                     {event.seatsAvailable === 0 ? 'Sold out' : `${event.seatsAvailable} left`}
                   </td>
                   <td className="md:px-5 md:py-4">
-                    <div className="-ml-3 flex flex-wrap gap-1 md:ml-0 md:justify-end">
+                    <div className="-ml-3 flex flex-wrap gap-1 md:ml-0 md:flex-nowrap md:justify-end">
                       <button type="button" className={iconButton} onClick={() => setDialog({ type: 'edit', event })} aria-label={`Edit ${event.name}`}>
                         <Pencil size={15} aria-hidden="true" /> Edit
                       </button>

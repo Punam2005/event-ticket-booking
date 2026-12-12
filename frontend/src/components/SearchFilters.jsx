@@ -84,12 +84,12 @@ export default function SearchFilters({ onSearch }) {
             onClick={() => setExpanded((v) => !v)}
             aria-expanded={expanded}
             aria-controls="more-filters"
-            className="flex items-center gap-2 rounded-lg border-2 border-line bg-white px-4 font-semibold hover:border-ink"
+            className="flex flex-1 items-center justify-center gap-2 rounded-lg border-2 border-line bg-white px-4 py-2.5 font-semibold hover:border-ink sm:flex-none"
           >
             <SlidersHorizontal size={17} aria-hidden="true" />
             More filters
           </button>
-          <button type="submit" className="rounded-lg bg-ink px-6 py-2.5 font-semibold text-white hover:bg-ink-soft">
+          <button type="submit" className="flex-1 rounded-lg bg-ink px-6 py-2.5 font-semibold text-white hover:bg-ink-soft sm:flex-none">
             Search
           </button>
         </div>

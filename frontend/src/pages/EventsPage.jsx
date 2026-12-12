@@ -38,7 +38,11 @@ export default function EventsPage() {
       {/* Full-bleed continuation of the header band. */}
       <section className="relative left-1/2 -mt-8 mb-10 -ml-[50vw] w-screen bg-ink pt-10 pb-24 text-white">
         <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-          <h1 className="max-w-3xl text-5xl leading-[0.95] font-extrabold sm:text-7xl">Pick a night. Pick a seat.</h1>
+          <h1 className="text-5xl leading-[0.95] font-extrabold sm:text-7xl">
+            Pick a night.
+            <br />
+            Pick a seat.
+          </h1>
           <p className="mt-5 max-w-xl text-lg text-white/75">
             Concerts, conferences, matches and plays coming up near you. Book in a couple of taps and cancel any time before the doors open.
           </p>
