@@ -60,6 +60,18 @@ describe('AuthService', () => {
     });
   });
 
+  describe('getUserById', () => {
+    it('returns the public view of an existing user', async () => {
+      const { user } = await authService.register(validUser);
+
+      await expect(authService.getUserById(user.id)).resolves.toEqual(user);
+    });
+
+    it('returns null for an unknown id', async () => {
+      await expect(authService.getUserById('nope')).resolves.toBeNull();
+    });
+  });
+
   describe('login', () => {
     beforeEach(async () => {
       await authService.register(validUser);
