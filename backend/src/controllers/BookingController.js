@@ -1,0 +1,29 @@
+/** HTTP adapter for booking use cases. */
+class BookingController {
+  constructor({ bookingService }) {
+    this.bookingService = bookingService;
+  }
+
+  book = async (req, res) => {
+    const booking = await this.bookingService.bookTickets({
+      userId: req.user.id,
+      eventId: req.validated.params.id,
+      tickets: req.validated.body.tickets,
+    });
+    res.status(201).json({ booking });
+  };
+
+  listMine = async (req, res) => {
+    res.json({ bookings: await this.bookingService.listForUser(req.user.id) });
+  };
+
+  cancel = async (req, res) => {
+    const booking = await this.bookingService.cancelBooking({
+      userId: req.user.id,
+      bookingId: req.validated.params.id,
+    });
+    res.json({ booking });
+  };
+}
+
+module.exports = BookingController;

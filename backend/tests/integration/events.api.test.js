@@ -99,38 +99,38 @@ describe('Events API', () => {
 
   describe('GET /api/events', () => {
     it('lists upcoming events for any logged-in user', async () => {
-      await createEvent({ code: 'B', dateTime: '2030-05-01T10:00:00Z' });
-      await createEvent({ code: 'A', dateTime: '2030-03-01T10:00:00Z' });
+      await createEvent({ code: 'EV-B', dateTime: '2030-05-01T10:00:00Z' });
+      await createEvent({ code: 'EV-A', dateTime: '2030-03-01T10:00:00Z' });
 
       const res = await api().get('/api/events').set('Authorization', user);
 
       expect(res.status).toBe(200);
-      expect(res.body.events.map((e) => e.code)).toEqual(['A', 'B']);
+      expect(res.body.events.map((e) => e.code)).toEqual(['EV-A', 'EV-B']);
     });
   });
 
   describe('GET /api/events/search', () => {
     beforeEach(async () => {
-      await createEvent({ code: 'J', name: 'Jazz Night', category: 'concert', price: 300, dateTime: '2030-02-01T18:00:00Z' });
-      await createEvent({ code: 'T', name: 'Tech Talk', venue: 'KIIT Convention Centre', category: 'conference', price: 1200, dateTime: '2030-03-01T09:00:00Z' });
+      await createEvent({ code: 'EV-J', name: 'Jazz Night', category: 'concert', price: 300, dateTime: '2030-02-01T18:00:00Z' });
+      await createEvent({ code: 'EV-T', name: 'Tech Talk', venue: 'KIIT Convention Centre', category: 'conference', price: 1200, dateTime: '2030-03-01T09:00:00Z' });
     });
 
     const search = (query) => api().get('/api/events/search').query(query).set('Authorization', user);
 
     it('searches by name', async () => {
       const res = await search({ q: 'jazz' });
-      expect(res.body.events.map((e) => e.code)).toEqual(['J']);
+      expect(res.body.events.map((e) => e.code)).toEqual(['EV-J']);
     });
 
     it('searches by venue and category', async () => {
       const res = await search({ venue: 'kiit', category: 'conference' });
-      expect(res.body.events.map((e) => e.code)).toEqual(['T']);
+      expect(res.body.events.map((e) => e.code)).toEqual(['EV-T']);
     });
 
     it('coerces price and date range query strings', async () => {
       const res = await search({ minPrice: '1000', from: '2030-02-15', to: '2030-03-31' });
       expect(res.status).toBe(200);
-      expect(res.body.events.map((e) => e.code)).toEqual(['T']);
+      expect(res.body.events.map((e) => e.code)).toEqual(['EV-T']);
     });
 
     it('rejects an inverted price range', async () => {

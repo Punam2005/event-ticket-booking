@@ -13,6 +13,10 @@ class AuthController {
     const session = await this.authService.login(req.validated.body);
     res.status(200).json(session);
   };
+
+  me = async (req, res) => {
+    res.json({ user: req.user });
+  };
 }
 
 module.exports = AuthController;

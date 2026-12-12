@@ -45,6 +45,12 @@ class AuthService {
     return this.#session(user);
   }
 
+  /** Used by the auth middleware to make sure a token's user still exists. */
+  async getUserById(id) {
+    const user = await this.userRepository.findById(id);
+    return user ? toPublicUser(user) : null;
+  }
+
   #session(user) {
     return { token: this.tokenService.issue(user), user: toPublicUser(user) };
   }
