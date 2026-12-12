@@ -18,6 +18,7 @@ export default defineConfig({
       include: ['src/**/*.{js,jsx}'],
       exclude: ['src/main.jsx', 'src/test/**'],
       reporter: ['text', 'text-summary', 'lcov'],
+      thresholds: { lines: 90, statements: 90, functions: 85, branches: 85 },
     },
   },
 });
