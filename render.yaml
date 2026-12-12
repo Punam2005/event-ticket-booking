@@ -1,0 +1,23 @@
+# Render Blueprint for the API. Create it from the Render dashboard:
+# New > Blueprint > pick this repository. MongoDB is hosted on MongoDB Atlas.
+services:
+  - type: web
+    name: event-booking-api
+    runtime: node
+    rootDir: backend
+    plan: free
+    buildCommand: npm ci --omit=dev
+    startCommand: npm start
+    healthCheckPath: /api/health
+    autoDeploy: false # deploys are triggered by CI after tests pass
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: MONGODB_URI
+        sync: false # paste your Atlas connection string in the dashboard
+      - key: JWT_SECRET
+        generateValue: true
+      - key: JWT_EXPIRES_IN
+        value: 1d
+      - key: CORS_ORIGIN
+        sync: false # e.g. https://your-app.vercel.app
