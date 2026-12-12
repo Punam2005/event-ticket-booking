@@ -1,18 +1,9 @@
 import { MapPin } from 'lucide-react';
 import { bookingBlockReason } from '../lib/eventRules';
 import { formatDateParts, formatPrice } from '../lib/format';
+import { categoryLabel } from '../lib/categories';
 
 const LOW_STOCK = 5;
-
-const CATEGORY_LABELS = {
-  concert: 'Concert',
-  conference: 'Conference',
-  sports: 'Sports',
-  theatre: 'Theatre',
-  comedy: 'Comedy',
-  workshop: 'Workshop',
-  other: 'Event',
-};
 
 const seatsLabel = (seats) => {
   if (seats <= 0) return 'No seats left';
@@ -47,7 +38,7 @@ export default function EventTicket({ event, onBook, now = new Date() }) {
       <div className="perforation shrink-0" aria-hidden="true" />
 
       <div className="ticket-notch relative flex min-w-0 flex-1 flex-col p-4 sm:p-5">
-        <p className="text-sm font-medium text-ink-soft">{CATEGORY_LABELS[event.category] ?? 'Event'}</p>
+        <p className="text-sm font-medium text-ink-soft">{categoryLabel(event.category)}</p>
         <h3 className="mt-0.5 text-xl leading-snug font-bold text-balance">{event.name}</h3>
         <p className="mt-1 flex items-center gap-1.5 text-sm text-ink-soft">
           <MapPin size={15} aria-hidden="true" className="shrink-0" />
