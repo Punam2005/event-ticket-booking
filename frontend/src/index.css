@@ -1,0 +1,87 @@
+@import 'tailwindcss';
+
+/*
+ * Design tokens — "ticket stub" identity.
+ * ink: deep indigo used for text and the header band
+ * paper: cool, slightly lilac background, like ticket stock
+ * marigold: the one loud colour, reserved for stubs and primary actions
+ */
+@theme {
+  --font-display: 'Bricolage Grotesque', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif;
+
+  --color-ink: #1f1b4d;
+  --color-ink-soft: #4b4778;
+  --color-paper: #eef0f7;
+  --color-card: #ffffff;
+  --color-line: #d9dcea;
+  --color-marigold: #f2a900;
+  --color-marigold-deep: #c78a00;
+  --color-confirm: #0f766e;
+  --color-alert: #be123c;
+}
+
+@layer base {
+  html {
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-marigold);
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  /* Perforated edge between the stub and the ticket body. */
+  .perforation {
+    background-image: radial-gradient(circle, var(--color-paper) 3px, transparent 3.5px);
+    background-size: 100% 12px;
+    background-position: center;
+    width: 8px;
+  }
+
+  /* Half-circle notches punched into the ticket at the perforation line. */
+  .ticket-notch::before,
+  .ticket-notch::after {
+    content: '';
+    position: absolute;
+    left: -9px;
+    width: 18px;
+    height: 18px;
+    border-radius: 9999px;
+    background: var(--color-paper);
+  }
+  .ticket-notch::before {
+    top: -9px;
+  }
+  .ticket-notch::after {
+    bottom: -9px;
+  }
+
+  .stamp {
+    font-family: var(--font-display);
+    border: 3px solid currentColor;
+    border-radius: 6px;
+    transform: rotate(-8deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
