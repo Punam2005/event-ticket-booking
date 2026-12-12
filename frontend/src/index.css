@@ -29,6 +29,10 @@
     -webkit-font-smoothing: antialiased;
   }
 
+  body {
+    overflow-x: hidden;
+  }
+
   h1,
   h2,
   h3 {
@@ -49,6 +53,13 @@
     background-size: 100% 12px;
     background-position: center;
     width: 8px;
+  }
+
+  /* Horizontal tear line on the login/register ticket. */
+  .perforation-h {
+    background-image: radial-gradient(circle, var(--color-ink) 3px, transparent 3.5px);
+    background-size: 14px 100%;
+    background-position: center;
   }
 
   /* Half-circle notches punched into the ticket at the perforation line. */
