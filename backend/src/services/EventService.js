@@ -1,4 +1,5 @@
 const { ConflictError, NotFoundError, BusinessRuleError } = require('../domain/errors');
+const { hasStarted } = require('../domain/eventTiming');
 
 const normaliseCode = (code) => code.trim().toUpperCase();
 
@@ -75,7 +76,7 @@ class EventService {
   }
 
   #assertInFuture(dateTime) {
-    if (dateTime <= this.clock.now()) {
+    if (hasStarted(dateTime, this.clock.now())) {
       throw new BusinessRuleError('Event date and time must be in the future');
     }
   }

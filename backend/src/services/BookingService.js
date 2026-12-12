@@ -6,6 +6,7 @@ const {
   BusinessRuleError,
 } = require('../domain/errors');
 const { BOOKING_STATUS } = require('../domain/constants');
+const { hasStarted } = require('../domain/eventTiming');
 
 /** Multiplies in whole paise/cents so 249.99 * 3 is exactly 749.97. */
 const calculateTotal = (unitPrice, tickets) => Math.round(unitPrice * 100) * tickets / 100;
@@ -33,7 +34,7 @@ class BookingService {
 
     const event = await this.eventRepository.findById(eventId);
     if (!event) throw new NotFoundError('Event not found');
-    this.#assertNotStarted(event, 'This event has already started and can no longer be booked');
+    this.#assertNotStarted(event.dateTime, 'This event has already started and can no longer be booked');
     this.#assertEnoughSeats(event.seatsAvailable, tickets);
 
     // Atomic "decrement only if enough seats" guards against a parallel booking.
@@ -79,7 +80,7 @@ class BookingService {
     // Prefer the live event time in case an admin rescheduled it.
     const event = await this.eventRepository.findById(booking.eventId);
     const startsAt = event ? event.dateTime : booking.event.dateTime;
-    this.#assertNotStarted({ dateTime: startsAt }, 'Bookings cannot be cancelled after the event has started');
+    this.#assertNotStarted(startsAt, 'Bookings cannot be cancelled after the event has started');
 
     const cancelled = await this.bookingRepository.markCancelled(bookingId, this.clock.now());
     if (!cancelled) throw new ConflictError('Booking is already cancelled');
@@ -88,8 +89,8 @@ class BookingService {
     return this.#withCancellable(cancelled, startsAt);
   }
 
-  #assertNotStarted(event, message) {
-    if (event.dateTime <= this.clock.now()) throw new BusinessRuleError(message);
+  #assertNotStarted(startsAt, message) {
+    if (hasStarted(startsAt, this.clock.now())) throw new BusinessRuleError(message);
   }
 
   #assertEnoughSeats(seatsAvailable, tickets) {
@@ -100,7 +101,8 @@ class BookingService {
   }
 
   #withCancellable(booking, eventStartsAt) {
-    const cancellable = booking.status === BOOKING_STATUS.CONFIRMED && eventStartsAt > this.clock.now();
+    const cancellable =
+      booking.status === BOOKING_STATUS.CONFIRMED && !hasStarted(eventStartsAt, this.clock.now());
     return { ...booking, cancellable };
   }
 }
