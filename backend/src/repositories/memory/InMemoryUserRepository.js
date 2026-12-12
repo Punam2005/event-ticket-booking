@@ -1,4 +1,5 @@
 const { randomUUID } = require('node:crypto');
+const { ConflictError } = require('../../domain/errors');
 
 /**
  * In-memory implementation of the UserRepository contract.
@@ -16,6 +17,9 @@ class InMemoryUserRepository {
   }
 
   async create(data) {
+    if (await this.findByEmail(data.email)) {
+      throw new ConflictError('An account with this email already exists');
+    }
     const user = { id: randomUUID(), ...data, createdAt: new Date() };
     this.users.set(user.id, user);
     return { ...user };

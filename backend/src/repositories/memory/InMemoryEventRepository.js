@@ -1,4 +1,5 @@
 const { randomUUID } = require('node:crypto');
+const { ConflictError } = require('../../domain/errors');
 
 const includesIgnoreCase = (value, term) => value.toLowerCase().includes(term.toLowerCase());
 
@@ -34,6 +35,7 @@ class InMemoryEventRepository {
   }
 
   async create(data) {
+    if (await this.findByCode(data.code)) throw new ConflictError(`Event code '${data.code}' already exists`);
     const event = { ...data, id: randomUUID(), createdAt: new Date() };
     this.events.set(event.id, event);
     return clone(event);

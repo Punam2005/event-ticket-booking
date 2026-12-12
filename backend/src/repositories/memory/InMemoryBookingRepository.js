@@ -1,7 +1,8 @@
 const { randomUUID } = require('node:crypto');
 const { BOOKING_STATUS } = require('../../domain/constants');
 
-const clone = (booking) => structuredClone(booking);
+/** Copies so callers can never mutate stored state (Dates are treated as immutable). */
+const clone = (booking) => ({ ...booking, event: { ...booking.event } });
 
 /**
  * In-memory implementation of the BookingRepository contract.
