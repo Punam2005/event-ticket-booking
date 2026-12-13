@@ -251,6 +251,22 @@ The full report, with every test case and per-file coverage, is in
 3. **Deploy (main only, after both pass):** calls the Render deploy hook for the API. Vercel
    deploys the frontend from its GitHub integration.
 
+### MongoDB handshake error in GitHub Actions
+
+The backend CI initially failed in the MongoDB contract tests with:
+
+```text
+MongooseServerSelectionError: Missing required sub-document 'driver' in the client metadata document
+```
+
+MongoDB rejected the driver's handshake because Jest's VM-based test runtime was not loading the
+MongoDB driver's module metadata correctly with Node's default VM settings. This was a test-runtime
+issue, not a missing database service or application-level booking bug. The backend job now sets
+`NODE_OPTIONS: --experimental-vm-modules` in the
+[GitHub Actions workflow](./.github/workflows/ci.yml), enabling the VM module support Jest needs so
+the driver sends its required metadata. The MongoDB reachability check and contract tests then pass
+against the `mongo:7` service.
+
 Concurrency safeguards and the local HTTP demo are described in
 [docs/CONCURRENCY.md](docs/CONCURRENCY.md). The demo is restricted to loopback API URLs and must
 not be run against the live deployment.
