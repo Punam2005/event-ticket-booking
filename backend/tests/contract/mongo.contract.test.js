@@ -10,6 +10,13 @@ const { connectDatabase, disconnectDatabase } = require('../../src/infrastructur
 
 const uri = process.env.MONGODB_TEST_URI;
 const describeIfMongo = uri ? describe : describe.skip;
+const CONNECTED = 1;
+
+// A real database is slower than memory: the first connection and index builds
+// can take several seconds on a CI runner, well past Jest's 5 s default. This must
+// also exceed Mongoose's serverSelectionTimeoutMS (10 s) so a genuine connection
+// failure reports the driver's real error instead of a generic hook timeout.
+jest.setTimeout(30_000);
 
 describeIfMongo('MongoDB', () => {
   runRepositoryContract('MongoDB', {
@@ -17,7 +24,8 @@ describeIfMongo('MongoDB', () => {
       await connectDatabase(uri);
     },
     afterAll: async () => {
-      await mongoose.connection.dropDatabase();
+      // Only clean up if we actually connected; otherwise dropDatabase would wait forever.
+      if (mongoose.connection.readyState === CONNECTED) await mongoose.connection.dropDatabase();
       await disconnectDatabase();
     },
     createRepositories: async () => {

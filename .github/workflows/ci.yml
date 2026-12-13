@@ -34,6 +34,11 @@ jobs:
           cache-dependency-path: backend/package-lock.json
       - run: npm ci
       - run: npm run lint
+      - name: Check MongoDB is reachable
+        run: >-
+          node -e "require('mongoose').connect(process.env.MONGODB_TEST_URI, { serverSelectionTimeoutMS: 30000 })
+          .then(async (m) => { console.log('MongoDB reachable, server', (await m.connection.db.admin().serverInfo()).version); await m.disconnect(); })
+          .catch((e) => { console.error(e); process.exit(1); })"
       - run: npm run test:coverage -- --ci
       - uses: actions/upload-artifact@v4
         if: always()
