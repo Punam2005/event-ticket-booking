@@ -7,7 +7,7 @@ const eventSchema = new Schema(
     name: { type: String, required: true, trim: true },
     venue: { type: String, required: true, trim: true },
     category: { type: String, required: true, enum: EVENT_CATEGORIES },
-    dateTime: { type: Date, required: true, index: true },
+    dateTime: { type: Date, required: true },
     price: { type: Number, required: true, min: 0 },
     // `min: 0` is a last line of defence; the atomic decrement already prevents negatives.
     seatsAvailable: { type: Number, required: true, min: 0 },
@@ -15,5 +15,7 @@ const eventSchema = new Schema(
   },
   { timestamps: true },
 );
+
+eventSchema.index({ dateTime: 1, _id: 1 });
 
 module.exports = models.Event || model('Event', eventSchema);

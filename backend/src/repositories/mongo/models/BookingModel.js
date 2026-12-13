@@ -28,6 +28,6 @@ const bookingSchema = new Schema(
   { timestamps: true },
 );
 
-bookingSchema.index({ userId: 1, bookedAt: -1 });
+bookingSchema.index({ userId: 1, bookedAt: -1, _id: -1 });
 
 module.exports = models.Booking || model('Booking', bookingSchema);

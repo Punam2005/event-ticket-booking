@@ -1,6 +1,7 @@
 const BookingModel = require('./models/BookingModel');
 const { isValidId, toDomain } = require('./mongoHelpers');
 const { BOOKING_STATUS } = require('../../domain/constants');
+const { ValidationError } = require('../../domain/errors');
 
 /** MongoDB implementation of the BookingRepository contract. */
 class MongoBookingRepository {
@@ -17,6 +18,20 @@ class MongoBookingRepository {
   async findByUser(userId) {
     if (!isValidId(userId)) return [];
     const docs = await BookingModel.find({ userId }).sort({ bookedAt: -1 }).lean();
+    return docs.map(toDomain);
+  }
+
+  async findByUserPage(userId, { limit, cursor }) {
+    if (!isValidId(userId)) return [];
+    const filter = { userId };
+    if (cursor) {
+      if (!isValidId(cursor.id)) throw new ValidationError('Invalid pagination cursor');
+      filter.$or = [
+        { bookedAt: { $lt: cursor.date } },
+        { bookedAt: cursor.date, _id: { $lt: cursor.id } },
+      ];
+    }
+    const docs = await BookingModel.find(filter).sort({ bookedAt: -1, _id: -1 }).limit(limit + 1).lean();
     return docs.map(toDomain);
   }
 

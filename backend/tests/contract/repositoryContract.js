@@ -1,4 +1,5 @@
 const { ConflictError } = require('../../src/domain/errors');
+const BookingService = require('../../src/services/BookingService');
 const { eventInput } = require('../helpers/factories');
 
 /**
@@ -95,15 +96,31 @@ const runRepositoryContract = (label, hooks) => {
         expect(await codes({ q: undefined, category: undefined })).toEqual(['S-2', 'S-1']);
       });
 
-      it('never oversells when seats are decremented concurrently', async () => {
-        const created = await repos.eventRepository.create(eventInput({ seatsAvailable: 10 }));
+      it('pages through events with matching sort values without duplicates', async () => {
+        const sameDate = new Date('2030-01-10T00:00:00Z');
+        await repos.eventRepository.create(eventInput({ code: 'P-1', dateTime: sameDate }));
+        await repos.eventRepository.create(eventInput({ code: 'P-2', dateTime: sameDate }));
+        await repos.eventRepository.create(eventInput({ code: 'P-3', dateTime: sameDate }));
 
-        const results = await Promise.all(
-          Array.from({ length: 5 }, () => repos.eventRepository.decrementSeatsIfAvailable(created.id, 3)),
+        const firstPage = await repos.eventRepository.searchPage({}, { limit: 2, cursor: null });
+        const nextPage = await repos.eventRepository.searchPage(
+          {},
+          { limit: 2, cursor: { date: firstPage[1].dateTime, id: firstPage[1].id } },
         );
 
-        expect(results.filter(Boolean)).toHaveLength(3);
-        expect((await repos.eventRepository.findById(created.id)).seatsAvailable).toBe(1);
+        expect(firstPage).toHaveLength(3);
+        expect(nextPage.map((event) => event.id)).toEqual([firstPage[2].id]);
+      });
+
+      it('never oversells in 200 concurrent seat decrements', async () => {
+        const created = await repos.eventRepository.create(eventInput({ seatsAvailable: 50 }));
+
+        const results = await Promise.all(
+          Array.from({ length: 200 }, () => repos.eventRepository.decrementSeatsIfAvailable(created.id, 1)),
+        );
+
+        expect(results.filter(Boolean)).toHaveLength(50);
+        expect((await repos.eventRepository.findById(created.id)).seatsAvailable).toBe(0);
       });
 
       it('increments seats and returns null for unknown events', async () => {
@@ -152,6 +169,23 @@ const runRepositoryContract = (label, hooks) => {
         expect(mine[0].event.dateTime).toBeInstanceOf(Date);
       });
 
+      it('pages through bookings with matching timestamps without duplicates', async () => {
+        const userId = hooks.makeId();
+        const bookedAt = new Date('2030-01-01T00:00:00Z');
+        await repos.bookingRepository.create(bookingData({ userId, bookedAt }));
+        await repos.bookingRepository.create(bookingData({ userId, bookedAt }));
+        await repos.bookingRepository.create(bookingData({ userId, bookedAt }));
+
+        const firstPage = await repos.bookingRepository.findByUserPage(userId, { limit: 2, cursor: null });
+        const nextPage = await repos.bookingRepository.findByUserPage(userId, {
+          limit: 2,
+          cursor: { date: firstPage[1].bookedAt, id: firstPage[1].id },
+        });
+
+        expect(firstPage).toHaveLength(3);
+        expect(nextPage.map((booking) => booking.id)).toEqual([firstPage[2].id]);
+      });
+
       it('cancels a confirmed booking exactly once, even concurrently', async () => {
         const created = await repos.bookingRepository.create(bookingData());
         const at = new Date('2030-01-03T00:00:00Z');
@@ -164,6 +198,42 @@ const runRepositoryContract = (label, hooks) => {
         expect(results.filter(Boolean)).toHaveLength(1);
         expect(results.find(Boolean)).toMatchObject({ status: 'cancelled', cancelledAt: at });
         expect(await repos.bookingRepository.markCancelled('not-an-id', at)).toBeNull();
+      });
+
+      it('returns seats only once for 20 concurrent service-level cancellations', async () => {
+        const userId = hooks.makeId();
+        const event = await repos.eventRepository.create(
+          eventInput({ seatsAvailable: 0, dateTime: new Date('2030-02-01T00:00:00Z') }),
+        );
+        const booking = await repos.bookingRepository.create(
+          bookingData({
+            userId,
+            eventId: event.id,
+            tickets: 3,
+            status: 'confirmed',
+            event: {
+              code: event.code,
+              name: event.name,
+              venue: event.venue,
+              category: event.category,
+              dateTime: event.dateTime,
+            },
+          }),
+        );
+        const service = new BookingService({
+          eventRepository: repos.eventRepository,
+          bookingRepository: repos.bookingRepository,
+          clock: { now: () => new Date('2030-01-01T00:00:00Z') },
+        });
+
+        const results = await Promise.allSettled(
+          Array.from({ length: 20 }, () => service.cancelBooking({ userId, bookingId: booking.id })),
+        );
+
+        expect(results.filter((result) => result.status === 'fulfilled')).toHaveLength(1);
+        expect(results.filter((result) => result.status === 'rejected')).toHaveLength(19);
+        expect((await repos.eventRepository.findById(event.id)).seatsAvailable).toBe(3);
+        expect(await repos.bookingRepository.findById(booking.id)).toMatchObject({ status: 'cancelled' });
       });
 
       it('counts confirmed bookings for an event', async () => {

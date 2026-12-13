@@ -70,6 +70,18 @@ class InMemoryEventRepository {
       .map(clone);
   }
 
+  async searchPage(criteria, { limit, cursor }) {
+    const events = await this.search(criteria);
+    return events
+      .filter((event) => {
+        if (!cursor) return true;
+        const timeDifference = event.dateTime - cursor.date;
+        return timeDifference > 0 || (timeDifference === 0 && event.id > cursor.id);
+      })
+      .sort((a, b) => a.dateTime - b.dateTime || a.id.localeCompare(b.id))
+      .slice(0, limit + 1);
+  }
+
   async decrementSeatsIfAvailable(id, count) {
     const event = this.events.get(id);
     if (!event || event.seatsAvailable < count) return null;

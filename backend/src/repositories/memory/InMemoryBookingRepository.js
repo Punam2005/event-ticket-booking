@@ -37,6 +37,19 @@ class InMemoryBookingRepository {
       .map(clone);
   }
 
+  async findByUserPage(userId, { limit, cursor }) {
+    return [...this.bookings.values()]
+      .filter((booking) => {
+        if (booking.userId !== userId) return false;
+        if (!cursor) return true;
+        const timeDifference = booking.bookedAt - cursor.date;
+        return timeDifference < 0 || (timeDifference === 0 && booking.id < cursor.id);
+      })
+      .sort((a, b) => b.bookedAt - a.bookedAt || b.id.localeCompare(a.id))
+      .slice(0, limit + 1)
+      .map(clone);
+  }
+
   async markCancelled(id, cancelledAt) {
     const booking = this.bookings.get(id);
     if (!booking || booking.status !== BOOKING_STATUS.CONFIRMED) return null;

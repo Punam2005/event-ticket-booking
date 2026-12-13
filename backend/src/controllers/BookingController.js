@@ -14,7 +14,10 @@ class BookingController {
   };
 
   listMine = async (req, res) => {
-    res.json({ bookings: await this.bookingService.listForUser(req.user.id) });
+    const { limit, cursor } = req.validated.query;
+    if (limit === undefined) return res.json({ bookings: await this.bookingService.listForUser(req.user.id) });
+    const page = await this.bookingService.listForUserPage(req.user.id, { limit, cursor });
+    return res.json({ bookings: page.items, nextCursor: page.nextCursor, hasMore: page.hasMore });
   };
 
   cancel = async (req, res) => {

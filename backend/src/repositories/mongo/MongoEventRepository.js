@@ -1,5 +1,6 @@
 const EventModel = require('./models/EventModel');
 const { isValidId, toDomain, translateDuplicateKey } = require('./mongoHelpers');
+const { ValidationError } = require('../../domain/errors');
 const { escapeRegex } = require('../../utils/escapeRegex');
 
 const containsIgnoreCase = (text) => ({ $regex: escapeRegex(text), $options: 'i' });
@@ -59,6 +60,19 @@ class MongoEventRepository {
 
   async search(criteria) {
     const docs = await EventModel.find(buildFilter(criteria)).sort({ dateTime: 1 }).lean();
+    return docs.map(toDomain);
+  }
+
+  async searchPage(criteria, { limit, cursor }) {
+    const filter = buildFilter(criteria);
+    if (cursor) {
+      if (!isValidId(cursor.id)) throw new ValidationError('Invalid pagination cursor');
+      filter.$or = [
+        { dateTime: { $gt: cursor.date } },
+        { dateTime: cursor.date, _id: { $gt: cursor.id } },
+      ];
+    }
+    const docs = await EventModel.find(filter).sort({ dateTime: 1, _id: 1 }).limit(limit + 1).lean();
     return docs.map(toDomain);
   }
 

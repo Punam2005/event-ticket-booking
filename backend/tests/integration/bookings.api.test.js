@@ -81,6 +81,22 @@ describe('Bookings API', () => {
       expect(res.body.bookings).toHaveLength(1);
       expect(res.body.bookings[0]).toMatchObject({ tickets: 1, event: expect.objectContaining({ code: event.code }) });
     });
+
+    it("returns only the caller's bookings across cursor pages", async () => {
+      await book(alice, { tickets: 1 });
+      await book(alice, { tickets: 1 });
+      await book(bob, { tickets: 1 });
+
+      const first = await api().get('/api/bookings/me').query({ limit: 1 }).set('Authorization', alice);
+      const second = await api()
+        .get('/api/bookings/me')
+        .query({ limit: 1, cursor: first.body.nextCursor })
+        .set('Authorization', alice);
+
+      expect(first.body).toMatchObject({ hasMore: true, bookings: [expect.objectContaining({ userId: expect.any(String) })] });
+      expect(second.body).toMatchObject({ hasMore: false, nextCursor: null, bookings: [expect.objectContaining({ userId: expect.any(String) })] });
+      expect(second.body.bookings[0].id).not.toBe(first.body.bookings[0].id);
+    });
   });
 
   describe('POST /api/bookings/:id/cancel', () => {

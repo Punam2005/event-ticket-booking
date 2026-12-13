@@ -1,5 +1,6 @@
 const { z } = require('zod');
 const { EVENT_CATEGORIES } = require('../domain/constants');
+const { paginationFields, paginationQuerySchema } = require('./paginationSchema');
 
 const MAX_PRICE = 1_000_000;
 const MAX_SEATS = 1_000_000;
@@ -48,6 +49,7 @@ const endOfDayIfDateOnly = (value) => (typeof value === 'string' && DATE_ONLY.te
 
 const searchQuerySchema = z
   .object({
+    ...paginationFields,
     q: optionalQuery(z.string().trim().max(100)),
     venue: optionalQuery(z.string().trim().max(100)),
     category: optionalQuery(eventFields.category),
@@ -76,4 +78,4 @@ const addSeatsSchema = z.object({
     .max(MAX_SEATS),
 });
 
-module.exports = { idParams, createEventSchema, updateEventSchema, searchQuerySchema, addSeatsSchema };
+module.exports = { idParams, createEventSchema, updateEventSchema, searchQuerySchema, paginationQuerySchema, addSeatsSchema };

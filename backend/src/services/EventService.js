@@ -1,5 +1,6 @@
 const { ConflictError, NotFoundError, BusinessRuleError } = require('../domain/errors');
 const { hasStarted } = require('../domain/eventTiming');
+const { decodeCursor, toPage } = require('../utils/cursor');
 
 const normaliseCode = (code) => code.trim().toUpperCase();
 
@@ -25,12 +26,28 @@ class EventService {
     return this.eventRepository.search({ after: this.clock.now() });
   }
 
+  async listUpcomingPage({ limit, cursor }) {
+    const items = await this.eventRepository.searchPage(
+      { after: this.clock.now() },
+      { limit, cursor: decodeCursor(cursor) },
+    );
+    return toPage(items, limit, 'dateTime');
+  }
+
   /**
    * @param {{ q?: string, venue?: string, category?: string, from?: Date, to?: Date,
    *           minPrice?: number, maxPrice?: number }} criteria
    */
   search(criteria) {
     return this.eventRepository.search({ ...criteria, after: this.clock.now() });
+  }
+
+  async searchPage({ limit, cursor, ...criteria }) {
+    const items = await this.eventRepository.searchPage(
+      { ...criteria, after: this.clock.now() },
+      { limit, cursor: decodeCursor(cursor) },
+    );
+    return toPage(items, limit, 'dateTime');
   }
 
   async getEvent(id) {

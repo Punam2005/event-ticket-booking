@@ -107,6 +107,25 @@ describe('Events API', () => {
       expect(res.status).toBe(200);
       expect(res.body.events.map((e) => e.code)).toEqual(['EV-A', 'EV-B']);
     });
+
+    it('returns cursor-paged upcoming events', async () => {
+      await createEvent({ code: 'EV-B', dateTime: '2030-05-01T10:00:00Z' });
+      await createEvent({ code: 'EV-A', dateTime: '2030-03-01T10:00:00Z' });
+
+      const first = await api().get('/api/events').query({ limit: 1 }).set('Authorization', user);
+      const second = await api()
+        .get('/api/events')
+        .query({ limit: 1, cursor: first.body.nextCursor })
+        .set('Authorization', user);
+
+      expect(first.body).toMatchObject({ hasMore: true, events: [expect.objectContaining({ code: 'EV-A' })] });
+      expect(second.body).toMatchObject({ hasMore: false, nextCursor: null, events: [expect.objectContaining({ code: 'EV-B' })] });
+    });
+
+    it('rejects pagination limits outside the supported range', async () => {
+      const res = await api().get('/api/events').query({ limit: 0 }).set('Authorization', user);
+      expect(res.status).toBe(400);
+    });
   });
 
   describe('GET /api/events/search', () => {
@@ -146,6 +165,21 @@ describe('Events API', () => {
     it('treats empty query params as "no filter"', async () => {
       const res = await search({ q: '', category: '' });
       expect(res.body.events).toHaveLength(2);
+    });
+
+    it('keeps search filters applied across cursor pages', async () => {
+      await createEvent({ code: 'EV-J2', name: 'Jazz Afternoon', dateTime: '2030-04-01T10:00:00Z' });
+      const first = await search({ q: 'jazz', limit: 1 });
+      const second = await search({ q: 'jazz', limit: 1, cursor: first.body.nextCursor });
+
+      expect(first.body).toMatchObject({ hasMore: true, events: [expect.objectContaining({ code: 'EV-J' })] });
+      expect(second.body).toMatchObject({ hasMore: false, events: [expect.objectContaining({ code: 'EV-J2' })] });
+    });
+
+    it('rejects an invalid pagination cursor', async () => {
+      const res = await search({ limit: 1, cursor: 'not-a-cursor' });
+      expect(res.status).toBe(400);
+      expect(res.body.error.message).toBe('Invalid pagination cursor');
     });
   });
 

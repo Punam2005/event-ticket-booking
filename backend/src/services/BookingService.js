@@ -7,6 +7,7 @@ const {
 } = require('../domain/errors');
 const { BOOKING_STATUS } = require('../domain/constants');
 const { hasStarted } = require('../domain/eventTiming');
+const { decodeCursor, toPage } = require('../utils/cursor');
 
 /** Multiplies in whole paise/cents so 249.99 * 3 is exactly 749.97. */
 const calculateTotal = (unitPrice, tickets) => Math.round(unitPrice * 100) * tickets / 100;
@@ -69,6 +70,18 @@ class BookingService {
   async listForUser(userId) {
     const bookings = await this.bookingRepository.findByUser(userId);
     return bookings.map((booking) => this.#withCancellable(booking, booking.event.dateTime));
+  }
+
+  async listForUserPage(userId, { limit, cursor }) {
+    const bookings = await this.bookingRepository.findByUserPage(userId, {
+      limit,
+      cursor: decodeCursor(cursor),
+    });
+    const page = toPage(bookings, limit, 'bookedAt');
+    return {
+      ...page,
+      items: page.items.map((booking) => this.#withCancellable(booking, booking.event.dateTime)),
+    };
   }
 
   async cancelBooking({ userId, bookingId }) {

@@ -67,13 +67,19 @@ function BookingRow({ booking, onCancel }) {
 export default function MyBookingsPage() {
   const { bookingsApi } = useServices();
   const notify = useToast();
-  const loadBookings = useCallback(() => bookingsApi.mine(), [bookingsApi]);
-  const { data: bookings, error, loading, reload, setData } = useAsync(loadBookings);
+  const [cursorStack, setCursorStack] = useState([null]);
+  const cursor = cursorStack[cursorStack.length - 1];
+  const loadBookings = useCallback(() => bookingsApi.minePage({ cursor }), [bookingsApi, cursor]);
+  const { data: page, error, loading, reload, setData } = useAsync(loadBookings);
+  const bookings = page?.items;
   const [toCancel, setToCancel] = useState(null);
 
   const cancel = async () => {
     const updated = await bookingsApi.cancel(toCancel.id);
-    setData((list) => list.map((b) => (b.id === updated.id ? { ...b, ...updated } : b)));
+    setData((currentPage) => ({
+      ...currentPage,
+      items: currentPage.items.map((b) => (b.id === updated.id ? { ...b, ...updated } : b)),
+    }));
     setToCancel(null);
     notify(`Booking cancelled. ${ticketsLabel(toCancel.tickets)} returned.`);
   };
@@ -84,7 +90,7 @@ export default function MyBookingsPage() {
     <section>
       <header className="mb-8">
         <h1 className="text-4xl font-extrabold sm:text-5xl">My bookings</h1>
-        {bookings?.length > 0 && <p className="mt-2 text-ink-soft">{active} active, newest first.</p>}
+        {bookings?.length > 0 && <p className="mt-2 text-ink-soft">{active} active on this page, newest first.</p>}
       </header>
 
       {loading && !bookings && <Spinner label="Loading your bookings" />}
@@ -109,6 +115,27 @@ export default function MyBookingsPage() {
             <BookingRow key={booking.id} booking={booking} onCancel={setToCancel} />
           ))}
         </div>
+      )}
+
+      {(cursorStack.length > 1 || page?.hasMore) && (
+        <nav aria-label="Booking pages" className="mt-8 flex justify-center gap-3">
+          <button
+            type="button"
+            onClick={() => setCursorStack((stack) => stack.slice(0, -1))}
+            disabled={loading || cursorStack.length === 1}
+            className="rounded-full border-2 border-ink px-5 py-2 font-semibold disabled:opacity-40"
+          >
+            Previous bookings
+          </button>
+          <button
+            type="button"
+            onClick={() => setCursorStack((stack) => [...stack, page.nextCursor])}
+            disabled={loading || !page?.hasMore}
+            className="rounded-full bg-ink px-5 py-2 font-semibold text-white disabled:opacity-40"
+          >
+            Next bookings
+          </button>
+        </nav>
       )}
 
       {toCancel && (

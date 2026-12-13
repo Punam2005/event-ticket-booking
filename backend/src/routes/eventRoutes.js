@@ -7,6 +7,7 @@ const {
   createEventSchema,
   updateEventSchema,
   searchQuerySchema,
+  paginationQuerySchema,
   addSeatsSchema,
 } = require('../validation/eventSchemas');
 const { bookTicketsSchema } = require('../validation/bookingSchemas');
@@ -19,7 +20,7 @@ const eventRoutes = ({ eventController, bookingController }) => {
   const router = Router();
   const adminOnly = requireRole(ROLES.ADMIN);
 
-  router.get('/', eventController.listUpcoming);
+  router.get('/', validate({ query: paginationQuerySchema }), eventController.listUpcoming);
   router.get('/search', validate({ query: searchQuerySchema }), eventController.search);
   router.get('/:id', validate({ params: idParams }), eventController.getById);
 

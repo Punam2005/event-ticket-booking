@@ -12,6 +12,8 @@ export const fakeServices = (overrides = {}) => ({
   eventsApi: {
     list: vi.fn().mockResolvedValue([]),
     search: vi.fn().mockResolvedValue([]),
+    listPage: vi.fn().mockResolvedValue({ items: [], nextCursor: null, hasMore: false }),
+    searchPage: vi.fn().mockResolvedValue({ items: [], nextCursor: null, hasMore: false }),
     create: vi.fn(),
     update: vi.fn(),
     remove: vi.fn(),
@@ -19,7 +21,12 @@ export const fakeServices = (overrides = {}) => ({
     book: vi.fn(),
     ...overrides.eventsApi,
   },
-  bookingsApi: { mine: vi.fn().mockResolvedValue([]), cancel: vi.fn(), ...overrides.bookingsApi },
+  bookingsApi: {
+    mine: vi.fn().mockResolvedValue([]),
+    minePage: vi.fn().mockResolvedValue({ items: [], nextCursor: null, hasMore: false }),
+    cancel: vi.fn(),
+    ...overrides.bookingsApi,
+  },
 });
 
 /**

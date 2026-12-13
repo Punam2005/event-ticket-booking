@@ -10,7 +10,8 @@
     "test:coverage": "jest --coverage",
     "lint": "eslint src tests scripts",
     "seed:admin": "node scripts/seedAdmin.js",
-    "seed:demo": "node scripts/seedDemoEvents.js"
+    "seed:demo": "node scripts/seedDemoEvents.js",
+    "demo:concurrency": "node scripts/concurrencyDemo.js"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",

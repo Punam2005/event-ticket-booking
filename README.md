@@ -35,6 +35,7 @@ Admins create, edit and delete events and add seats.
 **Everyone (after logging in)**
 - Register and log in (JWT, stored in the browser; the session is restored on reload).
 - Browse upcoming events, soonest first, shown as ticket stubs with date, venue, price and seats left.
+- Browse events and personal bookings in cursor-based pages, with next and previous navigation.
 - Search by name, and filter by venue, category, date range and price range.
 - Book tickets with a picker capped at the seats available, with a live total. The Book button is
   disabled when an event is sold out or has started.
@@ -132,20 +133,24 @@ tests inject fakes instead of mocking `fetch` or modules.
 
 All endpoints except register, login and health need `Authorization: Bearer <token>`.
 
+Paged list responses add `nextCursor` and `hasMore` beside `events` or `bookings`.
+Pass `nextCursor` back as `cursor` with the same filters to fetch the next page. The web app
+requests 12 records per page; omitting `limit` keeps the full-list response for existing clients.
+
 | Method | Path | Who | Body / query | Success |
 | --- | --- | --- | --- | --- |
 | POST | `/api/auth/register` | anyone | `{ name, email, password }` (password ≥ 8) | 201 `{ token, user }` |
 | POST | `/api/auth/login` | anyone | `{ email, password }` | 200 `{ token, user }` |
 | GET | `/api/auth/me` | user | | 200 `{ user }` |
-| GET | `/api/events` | user | | 200 `{ events }` (upcoming, soonest first) |
-| GET | `/api/events/search` | user | `q, venue, category, from, to, minPrice, maxPrice` | 200 `{ events }` |
+| GET | `/api/events` | user | optional `limit` (1–50), `cursor` | 200 `{ events }` (upcoming, soonest first); paging metadata included when `limit` is set |
+| GET | `/api/events/search` | user | `q, venue, category, from, to, minPrice, maxPrice`; optional `limit`, `cursor` | 200 `{ events }`; paging metadata included when `limit` is set |
 | GET | `/api/events/:id` | user | | 200 `{ event }` |
 | POST | `/api/events` | admin | `{ code, name, venue, category, dateTime, price, seatsAvailable, description? }` | 201 `{ event }` |
 | PUT | `/api/events/:id` | admin | any subset of the fields above | 200 `{ event }` |
 | DELETE | `/api/events/:id` | admin | | 204 |
 | POST | `/api/events/:id/add-seats` | admin | `{ seats }` (whole number ≥ 1) | 200 `{ event }` |
 | POST | `/api/events/:id/book` | user | `{ tickets }` (whole number ≥ 1) | 201 `{ booking }` |
-| GET | `/api/bookings/me` | user | | 200 `{ bookings }` (newest first) |
+| GET | `/api/bookings/me` | user | optional `limit` (1–50), `cursor` | 200 `{ bookings }` (newest first); paging metadata included when `limit` is set |
 | POST | `/api/bookings/:id/cancel` | owner | | 200 `{ booking }` |
 | GET | `/api/health` | anyone | | 200 `{ status: "ok" }` |
 
@@ -227,8 +232,8 @@ cd backend && MONGODB_TEST_URI=mongodb://127.0.0.1:27017/event_booking_test npm 
 
 | Suite | Tests | Statements | Branches | Lines |
 | --- | --- | --- | --- | --- |
-| Backend | 143 passed (+14 MongoDB contract tests, run in CI) | 99.4% | 90.3% | 100% |
-| Frontend | 64 passed | 96.2% | 90.2% | 98.0% |
+| Backend | 154 passed (+17 MongoDB contract tests, run in CI) | 99.24% | 91% | 99.78% |
+| Frontend | 66 passed | 96.36% | 90.82% | 98.09% |
 
 The full report, with every test case and per-file coverage, is in
 **[docs/TEST_REPORT.md](docs/TEST_REPORT.md)**. Coverage thresholds are enforced in both
@@ -245,6 +250,10 @@ The full report, with every test case and per-file coverage, is in
 2. **Frontend:** `npm ci` → ESLint → Vitest with coverage → production build.
 3. **Deploy (main only, after both pass):** calls the Render deploy hook for the API. Vercel
    deploys the frontend from its GitHub integration.
+
+Concurrency safeguards and the local HTTP demo are described in
+[docs/CONCURRENCY.md](docs/CONCURRENCY.md). The demo is restricted to loopback API URLs and must
+not be run against the live deployment.
 
 **One-time setup**
 
