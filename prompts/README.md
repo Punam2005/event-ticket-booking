@@ -5,6 +5,6 @@ as required by the brief.
 
 | Tool | Session | File / link |
 | --- | --- | --- |
-| Claude (Claude Opus 5.5, Claude app) | Planning and building the whole project | _add the exported file or public share link here_ |
+| Claude (Claude Opus 5.5, Claude app) | Planning and building the whole project |https://claude.ai/share/92158730-e83e-41e5-bc54-b4f67a75458f |
 
 Only credentials, personal information and local file paths may be redacted.
