@@ -9,7 +9,7 @@ Admins create, edit and delete events and add seats.
 - **Testing:** Jest + Supertest (API), Vitest + React Testing Library (UI), built test-first
 - **CI/CD:** GitHub Actions (lint, tests against a real MongoDB, build) → Render (API) + Vercel (web)
 
-> **Live demo:** _add your Vercel URL here_ · **API:** _add your Render URL here_
+> **Live demo:** [https://event-ticket-booking-tau-five.vercel.app/](https://event-ticket-booking-tau-five.vercel.app/) · **API:** [https://event-ticket-booking-2etx.onrender.com/](https://event-ticket-booking-2etx.onrender.com/)
 
 ![Events page](docs/screenshots/02-events.png)
 
