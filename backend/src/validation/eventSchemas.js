@@ -1,15 +1,13 @@
 const { z } = require('zod');
 const { EVENT_CATEGORIES } = require('../domain/constants');
 const { paginationFields, paginationQuerySchema } = require('./paginationSchema');
+const { optionalQuery } = require('./queryHelpers');
 
 const MAX_PRICE = 1_000_000;
 const MAX_SEATS = 1_000_000;
 const DATE_ONLY = /^\d{4}-\d{2}-\d{2}$/;
 
 const roundToCents = (value) => Math.round(value * 100) / 100;
-
-/** Query strings arrive as '' when a filter is cleared; treat that as "not provided". */
-const optionalQuery = (schema) => z.preprocess((v) => (v === '' ? undefined : v), schema.optional());
 
 const idParams = z.object({ id: z.string().trim().min(1) });
 

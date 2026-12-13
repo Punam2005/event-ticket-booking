@@ -1,6 +1,5 @@
 const { z } = require('zod');
-
-const optionalQuery = (schema) => z.preprocess((value) => (value === '' ? undefined : value), schema.optional());
+const { optionalQuery } = require('./queryHelpers');
 
 const paginationFields = {
   limit: optionalQuery(z.coerce.number().int().min(1).max(50)),
