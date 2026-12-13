@@ -319,8 +319,12 @@ written *after* the admin and events pages, to close coverage gaps; its commit m
 ## My AI Usage
 
 ### Tools used
-- **Claude (Anthropic), model Claude Opus 5.5, in the Claude app (agent mode with a code sandbox).**
-  This was the only AI tool used.
+- - **Claude (Anthropic), model Claude Opus 5.5, in the Claude app.** Used for almost all of the
+  project: planning, the test-first build, CI, deployment guidance and docs.
+- **GitHub Copilot in VS Code (inline completions).** Used for my later commits: cursor
+  pagination and the concurrency verification (`1284618`), the MongoDB handshake write-up
+  (`30fd8f0`) and the validation refactor (`7e6dcac`). Commit `1284618` was pushed without a
+  co-author trailer; this note records it.
 
 ### How I used it
 - I gave Claude the assessment PDF and asked it to explain its plan before building. I reviewed
@@ -338,13 +342,19 @@ written *after* the admin and events pages, to close coverage gaps; its commit m
 
 ### Reflection
 
-- **Speed vs. understanding:** AI produced a working, tested system far faster than I could have
-  alone. The risk is owning code I didn't type, so I went through every layer (services,
-  repositories, middleware, React contexts) until I could explain each design decision.
-- **TDD with AI works well:** writing specs first gave the AI a precise target, and red tests were
-  a cheap way to check its implementation instead of trusting it.
-- **Where AI needed steering:** stack choice, scope (what to add beyond the brief) and design
-  trade-offs (blocking deletion of booked events, atomic seat updates instead of transactions)
-  were decisions I had to understand and agree with, not just accept.
-- **Limitations I noticed:** the sandbox couldn't download a MongoDB binary, so the MongoDB contract
-  tests only run in CI. Real-database confidence comes from the pipeline, not the local run.
+I chose Node.js, Express, MongoDB and React because I have prior experience with the MERN stack.
+That let me focus on the design and testing instead of learning a new framework under a deadline.
+
+The hardest part for me was the CI/CD pipeline and the test setup. When the MongoDB contract
+tests failed in GitHub Actions, I worked through the error until I found the real cause, a
+driver handshake problem in Jest's test runtime, and fixed it in the workflow. I also reviewed
+the generated code and added cursor pagination and part of the concurrency proof myself, with
+help from GitHub Copilot.
+
+My earlier work on a resource management system for an IT company helped a lot. I already
+understood the shape of this kind of application: users, roles, bookable resources and the
+rules around them.
+
+With one more week, I would test the features more rigorously, write more supporting
+documentation so someone new can understand the project quickly, and do a more thorough review
+of the code.
