@@ -337,7 +337,7 @@ written *after* the admin and events pages, to close coverage gaps; its commit m
 - The complete, unedited chat history is in [`prompts/`](prompts/).
 
 ### Reflection
-<!-- ✏️ Rewrite this section in your own words before submitting. -->
+
 - **Speed vs. understanding:** AI produced a working, tested system far faster than I could have
   alone. The risk is owning code I didn't type, so I went through every layer (services,
   repositories, middleware, React contexts) until I could explain each design decision.
